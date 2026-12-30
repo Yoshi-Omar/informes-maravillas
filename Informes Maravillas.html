@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Informes Maravillas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f3f6fa;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-press {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .card-press:active {
+      transform: scale(0.985);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    /* Custom scrollbar for desktop admin table */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#1e3a5f] text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="btn-back"
+          type="button"
+          class="hidden p-2 -ml-2 rounded-xl hover:bg-white/10 active:bg-white/20 transition"
+          aria-label="Regresar"
+        >
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" id="brand-home">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-sky-200"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight truncate">Informes Maravillas</h1>
+            <p id="header-subtitle" class="text-[11px] text-sky-200/90 leading-tight">Registro mensual de servicio</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu / Admin button -->
+      <div class="relative shrink-0">
+        <button
+          id="btn-menu"
+          type="button"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 transition text-sm font-medium"
+          aria-label="Abrir menú"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+          <span class="hidden sm:inline">Menú</span>
+        </button>
+        <div
+          id="menu-dropdown"
+          class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 py-2 z-50 fade-in"
+        >
+          <button
+            id="menu-home"
+            type="button"
+            class="w-full px-4 py-2.5 text-left text-sm font-medium flex items-center gap-3 hover:bg-slate-50 transition"
+          >
+            <i data-lucide="home" class="w-4 h-4 text-slate-500"></i>
+            Inicio (Grupos)
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button
+            id="menu-admin"
+            type="button"
+            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-[#1e3a5f] flex items-center gap-3 hover:bg-sky-50 transition"
+          >
+            <i data-lucide="lock" class="w-4 h-4 text-[#1e3a5f]"></i>
+            Administrador
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- VIEW: HOME (4 Groups) -->
+    <section id="view-home" class="fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Selecciona tu grupo</h2>
+          <p class="text-sm text-slate-600 mt-1">Elige el grupo al que perteneces para enviar tu informe mensual.</p>
+        </div>
+        <div class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#1e3a5f]"></i>
+          <span>Año actual: <span id="home-year"></span></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" data-group="GRUPO 1" class="group-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#1e3a5f] font-extrabold text-xl shrink-0">1</div>
+            <span class="block text-lg font-bold text-slate-900">GRUPO 1</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-group="GRUPO 2" class="group-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-800 font-extrabold text-xl shrink-0">2</div>
+            <span class="block text-lg font-bold text-slate-900">GRUPO 2</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-group="GRUPO 3" class="group-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-800 font-extrabold text-xl shrink-0">3</div>
+            <span class="block text-lg font-bold text-slate-900">GRUPO 3</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-group="GRUPO 4" class="group-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-800 font-extrabold text-xl shrink-0">4</div>
+            <span class="block text-lg font-bold text-slate-900">GRUPO 4</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+      </div>
+
+      <div class="mt-6 rounded-2xl bg-white/80 border border-slate-200/80 p-4 flex items-start gap-3">
+        <i data-lucide="shield-check" class="w-5 h-5 text-[#1e3a5f] shrink-0 mt-0.5"></i>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Tus datos se envían de forma confidencial. Solo el área de <strong class="text-slate-800">Administrador</strong> con clave autorizada puede consultar el concentrado de informes.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW: CATEGORY (3 options) -->
+    <section id="view-category" class="hidden fade-in">
+      <div class="mb-6">
+        <span id="cat-group-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1e3a5f]/10 text-[#1e3a5f] text-xs font-bold tracking-wide mb-2"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tipo de informe</h2>
+        <p class="text-sm text-slate-600 mt-1">Selecciona la modalidad que te corresponde este mes.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        <button type="button" data-category="Publicador" class="category-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-[#1e3a5f] flex items-center justify-center shrink-0">
+              <i data-lucide="user" class="w-6 h-6"></i>
+            </div>
+            <span class="block text-base sm:text-lg font-bold text-slate-900">Publicador</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-category="Precursor Regular" class="category-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-6 h-6"></i>
+            </div>
+            <span class="block text-base sm:text-lg font-bold text-slate-900">Precursor Regular</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-category="Precursor Auxiliar" class="category-card card-press text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-[#1e3a5f]/50 hover:shadow-md flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+            </div>
+            <span class="block text-base sm:text-lg font-bold text-slate-900">Precursor Auxiliar</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: FORM -->
+    <section id="view-form" class="hidden fade-in">
+      <div class="max-w-xl mx-auto">
+        <div class="mb-5">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="form-group-badge" class="px-3 py-1 rounded-full bg-[#1e3a5f]/10 text-[#1e3a5f] text-xs font-bold"></span>
+            <span id="form-category-badge" class="px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-semibold"></span>
+            <span id="form-edit-badge" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              <i data-lucide="pencil" class="w-3 h-3"></i>
+              Corrigiendo informe
+            </span>
+          </div>
+          <h2 id="form-title" class="text-xl sm:text-2xl font-bold text-slate-900"></h2>
+          <p class="text-sm text-slate-600 mt-1">Completa todos los campos requeridos y presiona enviar.</p>
+        </div>
+
+        <form id="report-form" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5" novalidate>
+          <!-- Nombre completo -->
+          <div>
+            <label for="input-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Nombre completo <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="input-name"
+              type="text"
+              autocomplete="name"
+              placeholder="Ej. María López Hernández"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition"
+            />
+          </div>
+
+          <!-- Mes + Año automático -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="input-month" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Mes <span class="text-rose-500">*</span>
+              </label>
+              <select
+                id="input-month"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition"
+              ></select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Año (auto)</label>
+              <div class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-700 flex items-center justify-between">
+                <span id="form-year-display"></span>
+                <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Publicador-only: ¿Participó? -->
+          <div id="field-participated">
+            <label class="block text-sm font-semibold text-slate-800 mb-2">
+              ¿Participó en alguna faceta de predicación? <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="btn-part-si"
+                data-value="Sí"
+                class="part-btn py-3 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-emerald-400 transition"
+              >
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                Sí
+              </button>
+              <button
+                type="button"
+                id="btn-part-no"
+                data-value="No"
+                class="part-btn py-3 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-rose-400 transition"
+              >
+                <i data-lucide="x-circle" class="w-5 h-5"></i>
+                No
+              </button>
+            </div>
+          </div>
+
+          <!-- Precursor-only: Horas de predicación -->
+          <div id="field-hours" class="hidden">
+            <label for="input-hours" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Horas de predicación <span class="text-rose-500">*</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-hours" data-step="-1" class="step-btn w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-700 shrink-0">−</button>
+              <input
+                id="input-hours"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                class="w-full text-center rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition"
+              />
+              <button type="button" data-step-target="input-hours" data-step="1" class="step-btn w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-700 shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- Cursos bíblicos (both) -->
+          <div>
+            <label for="input-studies" id="label-studies" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Cursos bíblicos
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-studies" data-step="-1" class="step-btn w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-700 shrink-0">−</button>
+              <input
+                id="input-studies"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                value="0"
+                class="w-full text-center rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition"
+              />
+              <button type="button" data-step-target="input-studies" data-step="1" class="step-btn w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-700 shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- Aclaraciones / Créditos o Aclaraciones -->
+          <div>
+            <label for="input-notes" id="label-notes" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Aclaraciones
+            </label>
+            <textarea
+              id="input-notes"
+              rows="3"
+              placeholder="Escribe aquí cualquier comentario adicional (opcional)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Inline error -->
+          <div id="form-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="form-error-text"></span>
+          </div>
+
+          <!-- Submit -->
+          <button
+            id="btn-submit-report"
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-[#1e3a5f] hover:bg-[#172e4c] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="btn-submit-label">Enviar informe</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN LOGIN -->
+    <section id="view-admin-login" class="hidden fade-in">
+      <div class="max-w-sm mx-auto mt-4">
+        <div id="pin-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#1e3a5f]/10 text-[#1e3a5f] flex items-center justify-center mb-4">
+            <i data-lucide="shield-lock" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
+          <p class="text-sm text-slate-500 mt-1">Ingresa la clave numérica de 6 dígitos para ver los informes.</p>
+
+          <form id="admin-pin-form" class="mt-6 space-y-4">
+            <div class="relative">
+              <input
+                id="input-pin"
+                type="password"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="••••••"
+                autocomplete="off"
+                class="w-full text-center tracking-[0.45em] text-2xl font-bold rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/30 focus:border-[#1e3a5f] transition"
+              />
+              <button
+                type="button"
+                id="btn-toggle-pin"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                aria-label="Mostrar u ocultar clave"
+              >
+                <i data-lucide="eye" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div id="pin-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3">
+              Clave incorrecta. Intenta de nuevo.
+            </div>
+
+            <!-- Keypad -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button type="button" data-digit="1" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">1</button>
+              <button type="button" data-digit="2" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">2</button>
+              <button type="button" data-digit="3" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">3</button>
+              <button type="button" data-digit="4" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">4</button>
+              <button type="button" data-digit="5" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">5</button>
+              <button type="button" data-digit="6" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">6</button>
+              <button type="button" data-digit="7" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">7</button>
+              <button type="button" data-digit="8" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">8</button>
+              <button type="button" data-digit="9" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">9</button>
+              <button type="button" id="keypad-clear" class="py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-semibold text-xs text-slate-600 border border-slate-200 transition">Borrar</button>
+              <button type="button" data-digit="0" class="keypad-btn py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg text-slate-800 border border-slate-200 transition">0</button>
+              <button type="button" id="keypad-back" class="py-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center text-slate-700 border border-slate-200 transition" aria-label="Borrar último dígito">
+                <i data-lucide="delete" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 rounded-xl bg-[#1e3a5f] hover:bg-[#172e4c] text-white font-bold text-sm shadow-sm transition"
+            >
+              Entrar al panel
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN DASHBOARD -->
+    <section id="view-admin-dashboard" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1">
+            <i data-lucide="unlock" class="w-3 h-3"></i>
+            Sesión autorizada
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Panel de Administrador</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-refresh-admin"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2 transition"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Actualizar
+          </button>
+          <button
+            id="btn-export-csv"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Exportar CSV
+          </button>
+          <button
+            id="btn-admin-logout"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2 transition"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Bloquear
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="inline-flex p-1 rounded-xl bg-slate-200/80 border border-slate-200">
+        <button
+          id="tab-admin-reports"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition bg-white text-[#1e3a5f] shadow-sm"
+        >
+          <i data-lucide="list" class="w-4 h-4"></i>
+          Informes
+        </button>
+        <button
+          id="tab-admin-totals"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-600 hover:text-slate-900"
+        >
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          TOTALES
+        </button>
+      </div>
+
+      <!-- Admin Subview: Informes -->
+      <div id="admin-subview-reports" class="space-y-5">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="block text-xs font-medium text-slate-500">Informes</span>
+          <span id="kpi-total" class="block text-2xl font-extrabold text-slate-900 mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="block text-xs font-medium text-slate-500">Publicadores (Sí)</span>
+          <span id="kpi-pub-yes" class="block text-2xl font-extrabold text-emerald-700 mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="block text-xs font-medium text-slate-500">Total Horas</span>
+          <span id="kpi-hours" class="block text-2xl font-extrabold text-indigo-700 mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="block text-xs font-medium text-slate-500">Cursos Bíblicos</span>
+          <span id="kpi-studies" class="block text-2xl font-extrabold text-[#1e3a5f] mt-1">0</span>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="filter-search"
+            type="text"
+            placeholder="Buscar nombre..."
+            class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f]"
+          />
+        </div>
+        <select id="filter-group" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f]">
+          <option value="Todos">Todos los grupos</option>
+          <option value="GRUPO 1">GRUPO 1</option>
+          <option value="GRUPO 2">GRUPO 2</option>
+          <option value="GRUPO 3">GRUPO 3</option>
+          <option value="GRUPO 4">GRUPO 4</option>
+        </select>
+        <select id="filter-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f]">
+          <option value="Todas">Todas las categorías</option>
+          <option value="Publicador">Publicador</option>
+          <option value="Precursor Regular">Precursor Regular</option>
+          <option value="Precursor Auxiliar">Precursor Auxiliar</option>
+        </select>
+        <select id="filter-month" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f]">
+          <option value="Todos">Todos los meses</option>
+        </select>
+      </div>
+
+      <!-- Empty state -->
+      <div id="admin-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+        <p class="text-sm font-semibold text-slate-700">No hay informes que coincidan</p>
+        <p class="text-xs text-slate-500 mt-1">Cuando los hermanos envíen sus informes, aparecerán aquí automáticamente.</p>
+      </div>
+
+      <!-- Desktop Table -->
+      <div id="admin-table-wrap" class="hidden sm:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                <th class="px-4 py-3">Nombre</th>
+                <th class="px-4 py-3">Grupo</th>
+                <th class="px-4 py-3">Categoría</th>
+                <th class="px-4 py-3">Mes / Año</th>
+                <th class="px-4 py-3">Participó / Horas</th>
+                <th class="px-4 py-3 text-center">Cursos</th>
+                <th class="px-4 py-3">Aclaraciones / Créditos</th>
+                <th class="px-4 py-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div id="admin-cards-wrap" class="sm:hidden space-y-3"></div>
+      </div>
+
+      <!-- Admin Subview: TOTALES -->
+      <div id="admin-subview-totals" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Totales de los 4 grupos</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Resumen separado por Publicadores, Precursores Regulares y Precursores Auxiliares.</p>
+          </div>
+          <select id="totals-filter-month" class="w-full sm:w-52 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f]">
+            <option value="Todos">Todos los meses</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Publicadores -->
+          <div class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-sky-50 border-b border-sky-100 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sky-100 text-[#1e3a5f] flex items-center justify-center shrink-0">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base">Publicadores</h4>
+            </div>
+            <div class="p-5 space-y-3 flex-1">
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <span class="text-sm text-slate-600">Total que informaron</span>
+                <span id="tot-pub-count" class="text-2xl font-extrabold text-[#1e3a5f]">0</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-sm text-slate-600">Cursos bíblicos</span>
+                <span id="tot-pub-studies" class="text-2xl font-extrabold text-slate-900">0</span>
+              </div>
+              <div id="tot-pub-groups" class="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600"></div>
+            </div>
+          </div>
+
+          <!-- Precursores Regulares -->
+          <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-indigo-50 border-b border-indigo-100 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base">Precursores Regulares</h4>
+            </div>
+            <div class="p-5 space-y-3 flex-1">
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <span class="text-sm text-slate-600">Total que informaron</span>
+                <span id="tot-reg-count" class="text-2xl font-extrabold text-indigo-700">0</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <span class="text-sm text-slate-600">Horas de predicación</span>
+                <span id="tot-reg-hours" class="text-2xl font-extrabold text-slate-900">0</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-sm text-slate-600">Cursos bíblicos</span>
+                <span id="tot-reg-studies" class="text-2xl font-extrabold text-slate-900">0</span>
+              </div>
+              <div id="tot-reg-groups" class="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600"></div>
+            </div>
+          </div>
+
+          <!-- Precursores Auxiliares -->
+          <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base">Precursores Auxiliares</h4>
+            </div>
+            <div class="p-5 space-y-3 flex-1">
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <span class="text-sm text-slate-600">Total que informaron</span>
+                <span id="tot-aux-count" class="text-2xl font-extrabold text-emerald-700">0</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <span class="text-sm text-slate-600">Horas de predicación</span>
+                <span id="tot-aux-hours" class="text-2xl font-extrabold text-slate-900">0</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-sm text-slate-600">Cursos bíblicos</span>
+                <span id="tot-aux-studies" class="text-2xl font-extrabold text-slate-900">0</span>
+              </div>
+              <div id="tot-aux-groups" class="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Success Modal -->
+  <div id="modal-success" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="check" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">¡Informe enviado!</h3>
+      <p id="modal-success-summary" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-6 grid grid-cols-1 gap-2.5">
+        <button id="btn-success-edit" type="button" class="w-full py-2.5 rounded-xl bg-[#1e3a5f] hover:bg-[#172e4c] text-white font-semibold text-sm transition">
+          Corregir mi informe
+        </button>
+        <button id="btn-success-home" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Volver al inicio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duplicate Report Modal -->
+  <div id="modal-duplicate" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+      <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="file-warning" class="w-7 h-7"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Informe ya registrado</h3>
+      <p id="modal-duplicate-text" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-6 grid grid-cols-1 gap-2.5">
+        <button id="btn-duplicate-edit" type="button" class="w-full py-2.5 rounded-xl bg-[#1e3a5f] hover:bg-[#172e4c] text-white font-semibold text-sm transition">
+          Modificar o corregir mi informe
+        </button>
+        <button id="btn-duplicate-cancel" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Eliminar informe</h3>
+      <p id="modal-delete-text" class="text-sm text-slate-600 mt-2"></p>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="btn-delete-cancel" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Cancelar
+        </button>
+        <button id="btn-delete-confirm" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const API_URL = 'https://script.google.com/macros/s/AKfycbytQq33dII5dvekrvpOntBSfJycEeueiFKSZ0JcQMslB2gi6q4vX6Qql4b_luJ1floc4w/exec';
+      const MONTHS = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      const currentMonthName = MONTHS[currentDate.getMonth()];
+
+      let reports = [];
+      let state = {
+        view: 'home', // home | category | form | admin-login | admin-dashboard
+        group: null,
+        category: null,
+        participated: null,
+        isAdmin: false,
+        adminPin: '',
+        pendingDeleteId: null,
+        editingId: null,
+        lastSubmittedRecord: null,
+        duplicateMatchRecord: null,
+        editingRecord: null,
+        adminTab: 'reports' // reports | totals
+      };
+
+      async function apiPost(payload) {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Error de conexión con el servidor.');
+        return await res.json();
+      }
+
+      async function apiFetchReports(pin) {
+        const url = `${API_URL}?action=list&pin=${encodeURIComponent(pin)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('No se pudo conectar con Google Sheets.');
+        return await res.json();
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeName(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function findExistingReport(name, month, year, excludeId) {
+        const norm = normalizeName(name);
+        if (!norm) return null;
+        return reports.find((r) =>
+          r.id !== excludeId &&
+          normalizeName(r.name) === norm &&
+          r.month === month &&
+          Number(r.year) === Number(year)
+        ) || null;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      }
+
+      // Initialize month dropdowns and current year
+      function initStaticFields() {
+        document.getElementById('home-year').textContent = currentYear;
+        document.getElementById('form-year-display').textContent = currentYear;
+
+        const inputMonth = document.getElementById('input-month');
+        const filterMonth = document.getElementById('filter-month');
+        const totalsFilterMonth = document.getElementById('totals-filter-month');
+
+        inputMonth.innerHTML = MONTHS.map(
+          (m) => `<option value="${m}" ${m === currentMonthName ? 'selected' : ''}>${m}</option>`
+        ).join('');
+
+        const monthOptions = '<option value="Todos">Todos los meses</option>' +
+          MONTHS.map((m) => `<option value="${m}">${m}</option>`).join('');
+        filterMonth.innerHTML = monthOptions;
+        totalsFilterMonth.innerHTML = monthOptions;
+      }
+
+      // Navigation controller
+      function navigate(view) {
+        state.view = view;
+        document.getElementById('menu-dropdown').classList.add('hidden');
+
+        const views = ['home', 'category', 'form', 'admin-login', 'admin-dashboard'];
+        views.forEach((v) => {
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        });
+
+        const btnBack = document.getElementById('btn-back');
+        const subtitle = document.getElementById('header-subtitle');
+
+        if (view === 'home') {
+          btnBack.classList.add('hidden');
+          subtitle.textContent = 'Registro mensual de servicio';
+        } else if (view === 'category') {
+          btnBack.classList.remove('hidden');
+          subtitle.textContent = state.group || 'Selecciona categoría';
+          document.getElementById('cat-group-badge').textContent = state.group;
+        } else if (view === 'form') {
+          btnBack.classList.remove('hidden');
+          subtitle.textContent = `${state.group} • ${state.category}`;
+          setupForm(state.editingId ? state.editingRecord : null);
+        } else if (view === 'admin-login') {
+          btnBack.classList.remove('hidden');
+          subtitle.textContent = 'Área restringida';
+          document.getElementById('input-pin').value = '';
+          document.getElementById('pin-error').classList.add('hidden');
+        } else if (view === 'admin-dashboard') {
+          btnBack.classList.remove('hidden');
+          subtitle.textContent = 'Panel de Administrador';
+          renderAdmin();
+          switchAdminTab(state.adminTab || 'reports');
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function setupForm(existingRecord) {
+        const isPub = state.category === 'Publicador';
+        const isEditing = Boolean(existingRecord);
+
+        document.getElementById('form-group-badge').textContent = state.group;
+        document.getElementById('form-category-badge').textContent = state.category;
+        document.getElementById('form-edit-badge').classList.toggle('hidden', !isEditing);
+        document.getElementById('form-title').textContent = isEditing
+          ? `Corregir informe de ${state.category}`
+          : `Informe de ${state.category}`;
+        document.getElementById('btn-submit-label').textContent = isEditing
+          ? 'Guardar corrección'
+          : 'Enviar informe';
+        document.getElementById('form-year-display').textContent = isEditing ? existingRecord.year : currentYear;
+
+        document.getElementById('field-participated').classList.toggle('hidden', !isPub);
+        document.getElementById('field-hours').classList.toggle('hidden', isPub);
+
+        document.getElementById('label-studies').textContent = isPub ? 'Cursos bíblicos' : 'Cursos Bíblicos';
+        document.getElementById('label-notes').textContent = isPub ? 'Aclaraciones' : 'Créditos o Aclaraciones';
+        document.getElementById('input-notes').placeholder = isPub
+          ? 'Escribe aquí cualquier aclaración (opcional)'
+          : 'Escribe aquí créditos o aclaraciones (opcional)';
+
+        if (isEditing) {
+          document.getElementById('input-name').value = existingRecord.name || '';
+          document.getElementById('input-month').value = existingRecord.month || currentMonthName;
+          document.getElementById('input-hours').value = existingRecord.hours != null ? existingRecord.hours : '';
+          document.getElementById('input-studies').value = existingRecord.studies != null ? existingRecord.studies : 0;
+          document.getElementById('input-notes').value = existingRecord.notes || '';
+          setParticipated(isPub ? existingRecord.participated : null);
+        } else {
+          document.getElementById('input-name').value = '';
+          document.getElementById('input-month').value = currentMonthName;
+          document.getElementById('input-hours').value = '';
+          document.getElementById('input-studies').value = '0';
+          document.getElementById('input-notes').value = '';
+          setParticipated(null);
+        }
+
+        document.getElementById('form-error').classList.add('hidden');
+      }
+
+      function openRecordForEdit(rec) {
+        if (!rec) return;
+        state.editingId = rec.id;
+        state.editingRecord = rec;
+        state.group = rec.group;
+        state.category = rec.category;
+        navigate('form');
+      }
+
+      function setParticipated(val) {
+        state.participated = val;
+        const btnSi = document.getElementById('btn-part-si');
+        const btnNo = document.getElementById('btn-part-no');
+
+        btnSi.className = 'part-btn py-3 rounded-xl border-2 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition ' +
+          (val === 'Sí'
+            ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm'
+            : 'border-slate-200 text-slate-700 hover:border-emerald-400');
+
+        btnNo.className = 'part-btn py-3 rounded-xl border-2 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition ' +
+          (val === 'No'
+            ? 'border-rose-600 bg-rose-50 text-rose-800 shadow-sm'
+            : 'border-slate-200 text-slate-700 hover:border-rose-400');
+      }
+
+      function showFormError(msg) {
+        const box = document.getElementById('form-error');
+        document.getElementById('form-error-text').textContent = msg;
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function getFilteredReports() {
+        const q = document.getElementById('filter-search').value.trim().toLowerCase();
+        const g = document.getElementById('filter-group').value;
+        const c = document.getElementById('filter-category').value;
+        const m = document.getElementById('filter-month').value;
+
+        return reports.filter((r) => {
+          if (g !== 'Todos' && r.group !== g) return false;
+          if (c !== 'Todas' && r.category !== c) return false;
+          if (m !== 'Todos' && r.month !== m) return false;
+          if (q && !r.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
+      function renderAdmin() {
+        const filtered = getFilteredReports();
+        const total = filtered.length;
+        const pubYes = filtered.filter((r) => r.category === 'Publicador' && r.participated === 'Sí').length;
+        const totalHours = filtered.reduce((acc, r) => acc + (r.hours ? Number(r.hours) : 0), 0);
+        const totalStudies = filtered.reduce((acc, r) => acc + (Number(r.studies) || 0), 0);
+
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-pub-yes').textContent = pubYes;
+        document.getElementById('kpi-hours').textContent = totalHours;
+        document.getElementById('kpi-studies').textContent = totalStudies;
+
+        const emptyEl = document.getElementById('admin-empty');
+        const tableWrap = document.getElementById('admin-table-wrap');
+        const cardsWrap = document.getElementById('admin-cards-wrap');
+        const tbody = document.getElementById('admin-table-body');
+
+        if (filtered.length === 0) {
+          emptyEl.classList.remove('hidden');
+          tableWrap.classList.add('hidden');
+          tableWrap.classList.remove('sm:block');
+          cardsWrap.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        tableWrap.classList.add('sm:block');
+        cardsWrap.classList.remove('hidden');
+
+        tbody.innerHTML = filtered.map((r) => {
+          const badgeCat = r.category === 'Publicador'
+            ? 'bg-sky-50 text-sky-800 border-sky-200'
+            : r.category === 'Precursor Regular'
+              ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+
+          const mainMetric = r.category === 'Publicador'
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${r.participated === 'Sí' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(r.participated)}</span>`
+            : `<span class="font-bold text-slate-900">${escapeHtml(r.hours)} hrs</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="px-4 py-3 text-xs font-bold text-slate-600 whitespace-nowrap">${escapeHtml(r.group)}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCat}">${escapeHtml(r.category)}</span>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">${escapeHtml(r.month)} ${escapeHtml(r.year)}</td>
+              <td class="px-4 py-3 whitespace-nowrap">${mainMetric}</td>
+              <td class="px-4 py-3 text-center font-semibold text-slate-800">${escapeHtml(r.studies)}</td>
+              <td class="px-4 py-3 text-xs text-slate-600 max-w-[200px] truncate" title="${escapeHtml(r.notes || '')}">${escapeHtml(r.notes || '—')}</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" data-delete-id="${escapeHtml(r.id)}" class="delete-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Eliminar informe">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        cardsWrap.innerHTML = filtered.map((r) => {
+          const metricLabel = r.category === 'Publicador'
+            ? `Participó: <strong>${escapeHtml(r.participated)}</strong>`
+            : `Horas: <strong>${escapeHtml(r.hours)}</strong>`;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(r.name)}</h4>
+                  <p class="text-[11px] font-semibold text-slate-500 mt-0.5">${escapeHtml(r.group)} • ${escapeHtml(r.category)} • ${escapeHtml(r.month)} ${escapeHtml(r.year)}</p>
+                </div>
+                <button type="button" data-delete-id="${escapeHtml(r.id)}" class="delete-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" aria-label="Eliminar">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs text-slate-700 pt-1">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">${metricLabel}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">Cursos: <strong>${escapeHtml(r.studies)}</strong></span>
+              </div>
+              ${r.notes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">${escapeHtml(r.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        renderTotals();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function switchAdminTab(tab) {
+        state.adminTab = tab;
+        const isReports = tab === 'reports';
+        document.getElementById('admin-subview-reports').classList.toggle('hidden', !isReports);
+        document.getElementById('admin-subview-totals').classList.toggle('hidden', isReports);
+
+        const activeCls = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition bg-white text-[#1e3a5f] shadow-sm';
+        const idleCls = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-600 hover:text-slate-900';
+
+        document.getElementById('tab-admin-reports').className = isReports ? activeCls : idleCls;
+        document.getElementById('tab-admin-totals').className = !isReports ? activeCls : idleCls;
+
+        if (!isReports) renderTotals();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderTotals() {
+        const selectedMonth = document.getElementById('totals-filter-month').value;
+        const list = selectedMonth === 'Todos'
+          ? reports
+          : reports.filter((r) => r.month === selectedMonth);
+
+        const GROUPS = ['GRUPO 1', 'GRUPO 2', 'GRUPO 3', 'GRUPO 4'];
+
+        function buildGroupRows(items, showHours) {
+          return GROUPS.map((g) => {
+            const gItems = items.filter((r) => r.group === g);
+            const gCount = gItems.length;
+            const gStudies = gItems.reduce((a, r) => a + (Number(r.studies) || 0), 0);
+            const gHours = showHours ? gItems.reduce((a, r) => a + (Number(r.hours) || 0), 0) : 0;
+            return `<div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-500">${g}</span>
+              <span class="text-slate-700">${gCount} inf.${showHours ? ` · ${gHours} hrs` : ''} · ${gStudies} cur.</span>
+            </div>`;
+          }).join('');
+        }
+
+        const pubItems = list.filter((r) => r.category === 'Publicador');
+        const regItems = list.filter((r) => r.category === 'Precursor Regular');
+        const auxItems = list.filter((r) => r.category === 'Precursor Auxiliar');
+
+        document.getElementById('tot-pub-count').textContent = pubItems.length;
+        document.getElementById('tot-pub-studies').textContent = pubItems.reduce((a, r) => a + (Number(r.studies) || 0), 0);
+        document.getElementById('tot-pub-groups').innerHTML = buildGroupRows(pubItems, false);
+
+        document.getElementById('tot-reg-count').textContent = regItems.length;
+        document.getElementById('tot-reg-hours').textContent = regItems.reduce((a, r) => a + (Number(r.hours) || 0), 0);
+        document.getElementById('tot-reg-studies').textContent = regItems.reduce((a, r) => a + (Number(r.studies) || 0), 0);
+        document.getElementById('tot-reg-groups').innerHTML = buildGroupRows(regItems, true);
+
+        document.getElementById('tot-aux-count').textContent = auxItems.length;
+        document.getElementById('tot-aux-hours').textContent = auxItems.reduce((a, r) => a + (Number(r.hours) || 0), 0);
+        document.getElementById('tot-aux-studies').textContent = auxItems.reduce((a, r) => a + (Number(r.studies) || 0), 0);
+        document.getElementById('tot-aux-groups').innerHTML = buildGroupRows(auxItems, true);
+      }
+
+      function exportCSV() {
+        const filtered = getFilteredReports();
+        if (filtered.length === 0) {
+          showToast('No hay informes para exportar');
+          return;
+        }
+        const headers = [
+          'Fecha registro', 'Grupo', 'Categoría', 'Nombre completo',
+          'Mes', 'Año', 'Participó', 'Horas de predicación',
+          'Cursos bíblicos', 'Aclaraciones / Créditos'
+        ];
+        const rows = filtered.map((r) => [
+          r.submittedAt || '',
+          r.group,
+          r.category,
+          r.name,
+          r.month,
+          r.year,
+          r.category === 'Publicador' ? r.participated : '',
+          r.category !== 'Publicador' ? r.hours : '',
+          r.studies,
+          r.notes || ''
+        ]);
+
+        const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const csvContent = '\uFEFF' + [headers, ...rows].map((row) => row.map(csvEscape).join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `informes_maravillas_${currentYear}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Archivo CSV descargado');
+      }
+
+      function openDeleteModal(id) {
+        const rec = reports.find((r) => r.id === id);
+        if (!rec) return;
+        state.pendingDeleteId = id;
+        document.getElementById('modal-delete-text').textContent =
+          `¿Seguro que deseas eliminar el informe de ${rec.name} (${rec.month} ${rec.year})?`;
+        document.getElementById('modal-delete').classList.remove('hidden');
+      }
+
+      // Event Listeners
+      document.getElementById('brand-home').addEventListener('click', () => navigate('home'));
+      document.getElementById('btn-back').addEventListener('click', () => {
+        if (state.view === 'category') navigate('home');
+        else if (state.view === 'form') navigate('category');
+        else if (state.view === 'admin-login') navigate('home');
+        else if (state.view === 'admin-dashboard') navigate('home');
+      });
+
+      // Dropdown menu
+      const menuDropdown = document.getElementById('menu-dropdown');
+      document.getElementById('btn-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
+      document.getElementById('menu-home').addEventListener('click', () => navigate('home'));
+      document.getElementById('menu-admin').addEventListener('click', () => {
+        if (state.isAdmin) navigate('admin-dashboard');
+        else navigate('admin-login');
+      });
+
+      // Group selection
+      document.querySelectorAll('.group-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editingId = null;
+          state.editingRecord = null;
+          state.group = btn.dataset.group;
+          navigate('category');
+        });
+      });
+
+      // Category selection
+      document.querySelectorAll('.category-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editingId = null;
+          state.editingRecord = null;
+          state.category = btn.dataset.category;
+          navigate('form');
+        });
+      });
+
+      // Participation toggle
+      document.querySelectorAll('.part-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setParticipated(btn.dataset.value));
+      });
+
+      // Stepper buttons
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.stepTarget);
+          const step = Number(btn.dataset.step);
+          const current = parseInt(target.value, 10);
+          const next = Math.max(0, (isNaN(current) ? 0 : current) + step);
+          target.value = next;
+        });
+      });
+
+      // Submit report
+      document.getElementById('report-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isPub = state.category === 'Publicador';
+        const name = document.getElementById('input-name').value.trim();
+        const month = document.getElementById('input-month').value;
+        const studiesRaw = document.getElementById('input-studies').value;
+        const studies = studiesRaw === '' ? 0 : parseInt(studiesRaw, 10);
+        const notes = document.getElementById('input-notes').value.trim();
+
+        if (!name) {
+          showFormError('Por favor ingresa tu nombre completo.');
+          return;
+        }
+        if (isPub && !state.participated) {
+          showFormError('Selecciona Sí o No en "¿Participó en alguna faceta de predicación?".');
+          return;
+        }
+
+        let hours = null;
+        if (!isPub) {
+          const hoursRaw = document.getElementById('input-hours').value;
+          if (hoursRaw === '' || isNaN(Number(hoursRaw)) || Number(hoursRaw) < 0) {
+            showFormError('Por favor ingresa un número válido en "Horas de predicación".');
+            return;
+          }
+          hours = Number(hoursRaw);
+        }
+
+        if (isNaN(studies) || studies < 0) {
+          showFormError('El número de cursos bíblicos no puede ser negativo.');
+          return;
+        }
+
+        document.getElementById('form-error').classList.add('hidden');
+
+        const yearToSave = state.editingId && state.editingRecord ? Number(state.editingRecord.year) : currentYear;
+        const wasEditing = Boolean(state.editingId);
+        const submitBtn = document.getElementById('btn-submit-report');
+        const submitLabel = document.getElementById('btn-submit-label');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+        submitLabel.textContent = wasEditing ? 'Guardando corrección...' : 'Enviando informe...';
+
+        const record = {
+          group: state.group,
+          category: state.category,
+          name,
+          month,
+          year: yearToSave,
+          participated: isPub ? state.participated : null,
+          hours: isPub ? null : hours,
+          studies,
+          notes
+        };
+
+        try {
+          const resp = await apiPost({
+            action: 'save',
+            editingId: state.editingId,
+            record
+          });
+
+          if (resp.status === 'duplicate' && resp.record) {
+            state.duplicateMatchRecord = resp.record;
+            document.getElementById('modal-duplicate-text').textContent =
+              `Ya existe un informe de ${resp.record.name} para ${resp.record.month} ${resp.record.year}. ¿Deseas modificarlo o corregirlo?`;
+            document.getElementById('modal-duplicate').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+            return;
+          }
+
+          if (resp.status !== 'created' && resp.status !== 'updated') {
+            showFormError(resp.message || 'No se pudo guardar el informe.');
+            return;
+          }
+
+          const saved = resp.record || record;
+          state.lastSubmittedRecord = saved;
+          state.editingId = null;
+          state.editingRecord = null;
+
+          const summary = isPub
+            ? `${saved.name} (${saved.group}) — ${saved.month} ${saved.year}. Participó: ${saved.participated}. Cursos bíblicos: ${saved.studies}.`
+            : `${saved.name} (${saved.group}) — ${saved.month} ${saved.year}. Horas: ${saved.hours}. Cursos bíblicos: ${saved.studies}.`;
+
+          document.querySelector('#modal-success h3').textContent = resp.status === 'updated'
+            ? '¡Informe actualizado!'
+            : '¡Informe enviado!';
+          document.getElementById('modal-success-summary').textContent = summary;
+          document.getElementById('modal-success').classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        } catch (err) {
+          showFormError('No se pudo conectar con Google Sheets. Revisa tu conexión a internet e intenta de nuevo.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+          submitLabel.textContent = state.editingId ? 'Guardar corrección' : 'Enviar informe';
+        }
+      });
+
+      // Success modal actions
+      document.getElementById('btn-success-edit').addEventListener('click', () => {
+        document.getElementById('modal-success').classList.add('hidden');
+        if (state.lastSubmittedRecord) {
+          openRecordForEdit(state.lastSubmittedRecord);
+        }
+      });
+      document.getElementById('btn-success-home').addEventListener('click', () => {
+        document.getElementById('modal-success').classList.add('hidden');
+        state.editingId = null;
+        state.editingRecord = null;
+        navigate('home');
+      });
+
+      // Duplicate modal actions
+      document.getElementById('btn-duplicate-edit').addEventListener('click', () => {
+        document.getElementById('modal-duplicate').classList.add('hidden');
+        if (state.duplicateMatchRecord) {
+          openRecordForEdit(state.duplicateMatchRecord);
+          state.duplicateMatchRecord = null;
+        }
+      });
+      document.getElementById('btn-duplicate-cancel').addEventListener('click', () => {
+        document.getElementById('modal-duplicate').classList.add('hidden');
+        state.duplicateMatchRecord = null;
+      });
+
+      // Admin PIN logic
+      const pinInput = document.getElementById('input-pin');
+      document.getElementById('btn-toggle-pin').addEventListener('click', () => {
+        const isPass = pinInput.type === 'password';
+        pinInput.type = isPass ? 'text' : 'password';
+      });
+      document.querySelectorAll('.keypad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pinInput.value.length < 6) {
+            pinInput.value += btn.dataset.digit;
+            document.getElementById('pin-error').classList.add('hidden');
+          }
+        });
+      });
+      document.getElementById('keypad-clear').addEventListener('click', () => {
+        pinInput.value = '';
+        document.getElementById('pin-error').classList.add('hidden');
+      });
+      document.getElementById('keypad-back').addEventListener('click', () => {
+        pinInput.value = pinInput.value.slice(0, -1);
+      });
+
+      document.getElementById('admin-pin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const enteredPin = pinInput.value.trim();
+        if (!enteredPin) return;
+
+        const pinErr = document.getElementById('pin-error');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando...';
+        pinErr.classList.add('hidden');
+
+        try {
+          const resp = await apiFetchReports(enteredPin);
+          if (resp.status === 'ok' && Array.isArray(resp.reports)) {
+            state.isAdmin = true;
+            state.adminPin = enteredPin;
+            reports = resp.reports;
+            navigate('admin-dashboard');
+          } else {
+            const card = document.getElementById('pin-card');
+            pinErr.textContent = resp.message || 'Clave incorrecta. Intenta de nuevo.';
+            pinErr.classList.remove('hidden');
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+            pinInput.value = '';
+          }
+        } catch (err) {
+          pinErr.textContent = 'Error de conexión. Verifica tu internet e intenta de nuevo.';
+          pinErr.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Entrar al panel';
+        }
+      });
+
+      async function refreshAdminReports() {
+        if (!state.isAdmin || !state.adminPin) return;
+        showToast('Actualizando informes...');
+        try {
+          const resp = await apiFetchReports(state.adminPin);
+          if (resp.status === 'ok' && Array.isArray(resp.reports)) {
+            reports = resp.reports;
+            renderAdmin();
+            showToast('Datos actualizados');
+          } else {
+            showToast(resp.message || 'No se pudo actualizar');
+          }
+        } catch (err) {
+          showToast('Error al conectar con Google Sheets');
+        }
+      }
+
+      // Admin controls
+      document.getElementById('btn-refresh-admin').addEventListener('click', refreshAdminReports);
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        state.isAdmin = false;
+        state.adminPin = '';
+        reports = [];
+        showToast('Panel bloqueado');
+        navigate('home');
+      });
+      document.getElementById('tab-admin-reports').addEventListener('click', () => switchAdminTab('reports'));
+      document.getElementById('tab-admin-totals').addEventListener('click', () => switchAdminTab('totals'));
+      document.getElementById('totals-filter-month').addEventListener('change', renderTotals);
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      ['filter-search', 'filter-group', 'filter-category', 'filter-month'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderAdmin);
+        document.getElementById(id).addEventListener('change', renderAdmin);
+      });
+
+      // Delegated delete buttons
+      document.getElementById('view-admin-dashboard').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.delete-btn');
+        if (delBtn) openDeleteModal(delBtn.dataset.deleteId);
+      });
+
+      document.getElementById('btn-delete-cancel').addEventListener('click', () => {
+        state.pendingDeleteId = null;
+        document.getElementById('modal-delete').classList.add('hidden');
+      });
+      document.getElementById('btn-delete-confirm').addEventListener('click', async () => {
+        const targetId = state.pendingDeleteId;
+        if (!targetId) {
+          document.getElementById('modal-delete').classList.add('hidden');
+          return;
+        }
+        const btn = document.getElementById('btn-delete-confirm');
+        btn.disabled = true;
+        btn.textContent = 'Eliminando...';
+        try {
+          const resp = await apiPost({
+            action: 'delete',
+            pin: state.adminPin,
+            id: targetId
+          });
+          if (resp.status === 'ok') {
+            reports = reports.filter((r) => r.id !== targetId);
+            renderAdmin();
+            showToast('Informe eliminado');
+          } else {
+            showToast(resp.message || 'No se pudo eliminar');
+          }
+        } catch (err) {
+          showToast('Error de conexión al eliminar');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Eliminar';
+          state.pendingDeleteId = null;
+          document.getElementById('modal-delete').classList.add('hidden');
+        }
+      });
+
+      // Start
+      initStaticFields();
+      navigate('home');
+    })();
+  </script>
+</body>
+</html>
